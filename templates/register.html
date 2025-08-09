@@ -4,20 +4,40 @@
     <meta charset="UTF-8">
     <title>إنشاء حساب</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+    <style>
+        .logo { font-size: 38px; color: #3498db; font-weight: bold; margin-bottom: 18px; letter-spacing: 2px; }
+        .box { animation: fadeIn 1s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(40px);} to { opacity: 1; transform: translateY(0);} }
+        input[type="text"], input[type="date"], input[type="time"], input[type="email"], input[type="password"] {
+            padding: 10px;
+            margin: 0 5px 10px 5px;
+            border-radius: 7px;
+            border: 1px solid #b0c4de;
+            width: 90%; /* حجم كبير وموحد لكل الحقول */
+            font-size: 15px;
+            background: #f7faff;
+            transition: border 0.2s;
+            display: block;
+            margin-right: auto;
+            margin-left: auto;
+        }
+    </style>
 </head>
 <body>
-    <div class="box">
+    <div class="box" style="max-width: 500px; margin: 90px auto 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px #b0c4de33; padding: 32px 28px 28px 28px; text-align: center;">
+        <div class="logo">مهامي</div>
         <h2>إنشاء حساب جديد</h2>
         {% if error %}
-            <div style="color:red;">{{ error }}</div>
+            <div class="error">{{ error }}</div>
         {% endif %}
         <form method="post">
-            <input type="text" name="username" placeholder="اسم المستخدم" required><br>
-            <input type="password" name="password" placeholder="كلمة المرور" required><br>
+            <input type="text" name="full_name" placeholder="الاسم الكامل" required>
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+            <input type="text" name="username" placeholder="اسم المستخدم" required>
+            <input type="password" name="password" placeholder="كلمة المرور" required>
             <button type="submit">تسجيل</button>
         </form>
-        <a href="{{ url_for('login') }}">لديك حساب؟ تسجيل الدخول</a><br>
-        <a href="{{ url_for('register') }}">إنشاء حساب جديد</a>
+        <a href="{{ url_for('login') }}" style="display:block;margin-top:15px;color:#3498db;">لديك حساب؟ تسجيل الدخول</a>
     </div>
 </body>
 </html>

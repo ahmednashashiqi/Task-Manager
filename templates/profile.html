@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>الملف الشخصي</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+    <style>
+        .profile-box { max-width: 400px; margin: 60px auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px #b0c4de33; padding: 32px; text-align: center; }
+        .profile-img { width: 90px; height: 90px; border-radius: 50%; margin-bottom: 18px; object-fit: cover; border: 2px solid #3498db; }
+        .info-row { margin-bottom: 12px; font-size: 16px; }
+        .upload-form { margin-top: 18px; }
+        .upload-form input[type="file"] { font-size: 14px; }
+        .upload-form button { padding: 4px 18px; font-size: 14px; margin-top: 8px; }
+        .flash { color: #e67e22; margin-bottom: 10px; }
+        .navbar { width: 100vw; background: #3498db; color: #fff; padding: 0 30px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: fixed; top: 0; right: 0; z-index: 100; box-shadow: 0 2px 8px #b0c4de33; }
+        .navbar .logo { font-size: 24px; font-weight: bold; letter-spacing: 1px; margin-left: 10px; }
+        .navbar a { color: #fff; text-decoration: none; font-weight: bold; margin-left: 10px; transition: color 0.2s; }
+        .navbar a:hover { color: #e0eafc; text-decoration: underline; }
+        body { padding-top: 70px; background: #f7fafd; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-content" style="width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;">
+            <div class="navbar-right" style="display:flex;align-items:center;gap:18px;">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('logout') }}" class="logout-link" style="color:#e74c3c;">تسجيل الخروج</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">تسجيل الدخول</a>
+                {% endif %}
+            </div>
+            <div class="navbar-center" style="display:flex;align-items:center;justify-content:center;flex:1;">
+                <span class="logo">مهامي</span>
+            </div>
+            <div class="navbar-left" style="display:flex;align-items:center;gap:18px;">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('profile') }}">
+                        <img src="{% if session.get('profile_img') %}{{ url_for('static', filename='profile_images/' ~ session['profile_img']) }}{% else %}{{ url_for('static', filename='profile_images/default.png') }}{% endif %}"
+                             alt="الصورة الشخصية"
+                             style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-left:8px;border:2px solid #fff;background:#eee;">
+                        الملف الشخصي
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('tasks_view') }}">مهامي</a>
+                <a href="{{ url_for('select_date') }}">الرئيسية</a>
+            </div>
+        </div>
+    </div>
+    <div class="profile-box">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+        {% if session.get('profile_img') %}
+            <img src="{{ url_for('static', filename='profile_images/' ~ session['profile_img']) }}" alt="الصورة الشخصية" class="profile-img">
+        {% else %}
+            <img src="{{ url_for('static', filename='profile_images/default.png') }}" alt="الصورة الشخصية" class="profile-img">
+        {% endif %}
+        <div class="info-row"><b>الاسم الكامل:</b> {{ session.get('full_name', '') }}</div>
+        <div class="info-row"><b>البريد الإلكتروني:</b> {{ session.get('email', '') }}</div>
+        <div class="info-row"><b>اسم المستخدم:</b> {{ session.get('username', '') }}</div>
+        <form method="post" enctype="multipart/form-data">
+            <input type="file" name="profile_img" accept="image/*" required>
+            <br>
+            <button type="submit">رفع صورة جديدة</button>
+        </form>
+    </div>
+</body>
+</html>

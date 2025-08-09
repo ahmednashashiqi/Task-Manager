@@ -4,29 +4,165 @@
     <meta charset="UTF-8">
     <title>اختيار التاريخ</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+    <style>
+        body {
+            min-height: 100vh;
+            background: #f7fafd;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar {
+            width: 100vw;
+            background: #3498db;
+            color: #fff;
+            padding: 0 30px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px #b0c4de33;
+        }
+        .navbar-content {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar-left, .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .navbar-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0 18px;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            transition: color 0.2s;
+            margin: 0 4px;
+            display: flex;
+            align-items: center;
+        }
+        .navbar a:hover {
+            color: #e0eafc;
+            text-decoration: underline;
+        }
+        .profile-img-navbar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-left: 8px;
+            border: 2px solid #fff;
+            background: #eee;
+        }
+        .logout-link {
+            color: #e74c3c !important;
+        }
+        .center-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 56px);
+            margin-top: 56px;
+        }
+        .box {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px #b0c4de33;
+            padding: 36px 28px 28px 28px;
+            min-width: 320px;
+            max-width: 420px;
+            width: 100%;
+            animation: fadeIn 1s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo {
+            font-size: 38px;
+            color: #3498db;
+            font-weight: bold;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(40px);} to { opacity: 1; transform: translateY(0);} }
+        .days-list button { background:none;border:none;color:#3498db;cursor:pointer;font-size:16px;padding:0;margin:0; }
+        .days-list li { margin-bottom: 8px; }
+    </style>
 </head>
 <body>
-    <div class="box">
-        <a href="{{ url_for('logout') }}" style="color:#e74c3c; font-weight:bold; margin-bottom:15px; display:inline-block;">تسجيل الخروج</a>
-        <h2>اختر التاريخ</h2>
-        <form method="post">
-            <input type="date" name="date" required>
-            <button type="submit">التالي</button>
-        </form>
-        {% if days %}
-        <hr>
-        <h3>الأيام السابقة</h3>
-        <ul style="list-style:none;padding:0;">
-            {% for day in days %}
-            <li>
-                <form method="post" style="display:inline;">
-                    <input type="hidden" name="date" value="{{ day }}">
-                    <button type="submit" style="background:none;border:none;color:#3498db;cursor:pointer;font-size:16px;">{{ day }}</button>
-                </form>
-            </li>
-            {% endfor %}
-        </ul>
-        {% endif %}
+    <!-- الترتيب المعكوس: تسجيل الخروج | مهامي | الملف الشخصي (مع الصورة) مهامي الرئيسية -->
+    <div class="navbar">
+        <div class="navbar-content" style="width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;">
+            <div class="navbar-right" style="display:flex;align-items:center;gap:18px;">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('logout') }}" class="logout-link" style="color:#e74c3c;">تسجيل الخروج</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">تسجيل الدخول</a>
+                {% endif %}
+            </div>
+            <div class="navbar-center" style="display:flex;align-items:center;justify-content:center;flex:1;">
+                <span class="logo">مهامي</span>
+            </div>
+            <div class="navbar-left" style="display:flex;align-items:center;gap:18px;">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('profile') }}">
+                        <img src="{% if session.get('profile_img') %}{{ url_for('static', filename='profile_images/' ~ session['profile_img']) }}{% else %}{{ url_for('static', filename='profile_images/default.png') }}{% endif %}"
+                             alt="الصورة الشخصية"
+                             class="profile-img-navbar">
+                        الملف الشخصي
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('tasks_view') }}">مهامي</a>
+                <a href="{{ url_for('select_date') }}">الرئيسية</a>
+            </div>
+        </div>
+    </div>
+    <div class="center-box">
+        <div class="box">
+            <div class="logo">مهامي</div>
+            <h2>اختر التاريخ</h2>
+            <form method="post">
+                <input type="date" name="date" required>
+                <button type="submit">التالي</button>
+            </form>
+            {% if days %}
+            <hr>
+            <h3>الأيام السابقة</h3>
+            <ul class="days-list" style="list-style:none;padding:0;">
+                {% for day in days %}
+                <li>
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="date" value="{{ day }}">
+                        <button type="submit">{{ day }}</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
     </div>
 </body>
 </html>

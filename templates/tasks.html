@@ -4,9 +4,112 @@
     <meta charset="UTF-8">
     <title>المهام ليوم: {{ selected_date }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+    <style>
+        .logo { font-size: 38px; color: #3498db; font-weight: bold; margin-bottom: 18px; letter-spacing: 2px; }
+        .box { animation: fadeIn 1s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(40px);} to { opacity: 1; transform: translateY(0);} }
+        .center-box {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .navbar {
+            width: 100vw;
+            background: #3498db;
+            color: #fff;
+            padding: 0 30px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px #b0c4de33;
+        }
+        .navbar-content {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .navbar-left, .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .navbar-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        .navbar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0 18px;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            transition: color 0.2s;
+            margin: 0 4px;
+            display: flex;
+            align-items: center;
+        }
+        .navbar a:hover {
+            color: #e0eafc;
+            text-decoration: underline;
+        }
+        .profile-img-navbar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-left: 8px;
+            border: 2px solid #fff;
+            background: #eee;
+        }
+        .logout-link {
+            color: #e74c3c !important;
+        }
+    </style>
 </head>
 <body>
-    <div class="box">
+    <div class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-right">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('logout') }}" class="logout-link">تسجيل الخروج</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">تسجيل الدخول</a>
+                {% endif %}
+            </div>
+            <div class="navbar-center">
+                <span class="logo">مهامي</span>
+            </div>
+            <div class="navbar-left">
+                {% if session.get('username') %}
+                    <a href="{{ url_for('profile') }}">
+                        <img src="{% if session.get('profile_img') %}{{ url_for('static', filename='profile_images/' ~ session['profile_img']) }}{% else %}{{ url_for('static', filename='profile_images/default.png') }}{% endif %}"
+                             alt="الصورة الشخصية"
+                             class="profile-img-navbar">
+                        الملف الشخصي
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('tasks_view') }}">مهامي</a>
+                <a href="{{ url_for('select_date') }}">الرئيسية</a>
+            </div>
+        </div>
+    </div>
+    <div class="box center-box" style="margin-top: 100px;">
         <a href="{{ url_for('logout') }}" style="color:#e74c3c; font-weight:bold; margin-bottom:15px; display:inline-block;">تسجيل الخروج</a>
         <h2>المهام ليوم: {{ selected_date }}</h2>
         <form method="post" style="margin-bottom:30px;">
@@ -25,14 +128,12 @@
                     <div class="timeline-title">{{ task.title }}</div>
                     <div class="timeline-actions">
                         {% if not task.done %}
-                        <a href="{{ url_for('mark_done', task_id=loop.index0) }}">تم الإنجاز</a>
+                        <a href="{{ url_for('mark_done', task_id=task.id) }}">تم الإنجاز</a>
                         {% else %}
                         <span class="done-label">✔️ تم الإنجاز</span>
                         {% endif %}
-                        <!-- زر التعديل -->
-                        <a href="{{ url_for('edit_task', task_id=loop.index0) }}" style="color:#e67e22;margin-right:10px;">تعديل</a>
-                        <!-- زر الحذف -->
-                        <form method="post" action="{{ url_for('delete_task', task_id=loop.index0) }}" style="display:inline;">
+                        <a href="{{ url_for('edit_task', task_id=task.id) }}" style="color:#e67e22;margin-right:10px;">تعديل</a>
+                        <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" style="display:inline;">
                             <button type="submit" style="background:none;border:none;color:#e74c3c;cursor:pointer;">حذف</button>
                         </form>
                     </div>
@@ -44,3 +145,4 @@
     </div>
 </body>
 </html>
+
