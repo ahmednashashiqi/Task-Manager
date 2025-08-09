@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تسجيل الدخول</title>
+    <style>
+        body { font-family: Tahoma, Arial, sans-serif; background: #f7f7f7; text-align: center; margin-top: 100px; }
+        .box { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 2px 8px #ccc; display: inline-block; }
+        input { padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; width: 200px; }
+        button { padding: 10px 30px; border: none; border-radius: 5px; background: #3498db; color: #fff; font-size: 16px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>تسجيل الدخول</h2>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            <input type="text" name="username" placeholder="اسم المستخدم" required><br>
+            <input type="password" name="password" placeholder="كلمة المرور" required><br>
+            <button type="submit">دخول</button>
+        </form>
+    </div>
+</body>
+</html>

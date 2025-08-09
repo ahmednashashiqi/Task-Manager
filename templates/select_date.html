@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>اختيار التاريخ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+</head>
+<body>
+    <div class="box">
+        <h2>اختر التاريخ</h2>
+        <form method="post">
+            <input type="date" name="date" required>
+            <button type="submit">التالي</button>
+        </form>
+        {% if days %}
+        <hr>
+        <h3>الأيام السابقة</h3>
+        <ul style="list-style:none;padding:0;">
+            {% for day in days %}
+            <li>
+                <form method="post" style="display:inline;">
+                    <input type="hidden" name="date" value="{{ day }}">
+                    <button type="submit" style="background:none;border:none;color:#3498db;cursor:pointer;font-size:16px;">{{ day }}</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</body>
+</html>

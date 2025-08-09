@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تعديل المهمة</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+</head>
+<body>
+    <div class="box">
+        <h2>تعديل المهمة</h2>
+        <form method="post">
+            <input type="text" name="title" value="{{ task.title }}" required>
+            <input type="time" name="start_time" value="{{ task.start_time }}" required>
+            <input type="time" name="end_time" value="{{ task.end_time }}" required>
+            <button type="submit">حفظ التعديل</button>
+        </form>
+        <a href="{{ url_for('tasks_view') }}">الرجوع للمهام</a>
+    </div>
+</body>
+</html>
