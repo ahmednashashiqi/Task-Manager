@@ -1,9 +1,24 @@
 from flask import Flask, render_template, request, redirect, url_for, session
+import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "your_secret_key"  # استخدم مفتاح سري قوي في الإنتاج
 
 tasks = []
+
+# يمكنك وضع هذا في ملف منفصل مثل create_db.py وتشغيله مرة واحدة فقط
+conn = sqlite3.connect('users.db')
+c = conn.cursor()
+c.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL
+    )
+''')
+conn.commit()
+conn.close()
 
 @app.route("/")
 def root():
@@ -13,7 +28,9 @@ def root():
 def select_date():
     if not session.get("logged_in"):
         return redirect(url_for("login"))
-    days = sorted({task["date"] for task in tasks}, reverse=True)
+    username = session.get("username")
+    # عرض الأيام الخاصة بالمستخدم فقط
+    days = sorted({task["date"] for task in tasks if task["username"] == username}, reverse=True)
     if request.method == "POST":
         session["selected_date"] = request.form["date"]
         return redirect(url_for("tasks_view"))
@@ -25,8 +42,14 @@ def login():
     if request.method == "POST":
         username = request.form["username"]
         password = request.form["password"]
-        if username == "admin" and password == "1234":
+        conn = sqlite3.connect('users.db')
+        c = conn.cursor()
+        c.execute("SELECT password FROM users WHERE username = ?", (username,))
+        row = c.fetchone()
+        conn.close()
+        if row and check_password_hash(row[0], password):
             session["logged_in"] = True
+            session["username"] = username
             return redirect(url_for("select_date"))
         else:
             error = "اسم المستخدم أو كلمة المرور غير صحيحة"
@@ -37,6 +60,7 @@ def tasks_view():
     if not session.get("logged_in"):
         return redirect(url_for("login"))
     selected_date = session.get("selected_date")
+    username = session.get("username")
     if not selected_date:
         return redirect(url_for("select_date"))
     if request.method == "POST":
@@ -44,6 +68,7 @@ def tasks_view():
         start_time = request.form["start_time"]
         end_time = request.form["end_time"]
         tasks.append({
+            "username": username,  # ربط المهمة بالمستخدم
             "title": title,
             "date": selected_date,
             "start_time": start_time,
@@ -51,8 +76,8 @@ def tasks_view():
             "done": False
         })
         return redirect(url_for("tasks_view"))
-    # ترتيب المهام حسب وقت البداية
-    filtered_tasks = [task for task in tasks if task["date"] == selected_date]
+    # عرض المهام الخاصة بالمستخدم والتاريخ فقط
+    filtered_tasks = [task for task in tasks if task["date"] == selected_date and task["username"] == username]
     filtered_tasks.sort(key=lambda x: x["start_time"])
     return render_template("tasks.html", tasks=filtered_tasks, selected_date=selected_date)
 
@@ -77,7 +102,8 @@ def delete_task(task_id):
     if not session.get("logged_in"):
         return redirect(url_for("login"))
     selected_date = session.get("selected_date")
-    filtered_tasks = [task for task in tasks if task["date"] == selected_date]
+    username = session.get("username")
+    filtered_tasks = [task for task in tasks if task["date"] == selected_date and task["username"] == username]
     if 0 <= task_id < len(filtered_tasks):
         original_task = filtered_tasks[task_id]
         tasks.remove(original_task)
@@ -88,7 +114,8 @@ def edit_task(task_id):
     if not session.get("logged_in"):
         return redirect(url_for("login"))
     selected_date = session.get("selected_date")
-    filtered_tasks = [task for task in tasks if task["date"] == selected_date]
+    username = session.get("username")
+    filtered_tasks = [task for task in tasks if task["date"] == selected_date and task["username"] == username]
     if not (0 <= task_id < len(filtered_tasks)):
         return redirect(url_for("tasks_view"))
     task = filtered_tasks[task_id]
@@ -103,6 +130,24 @@ def edit_task(task_id):
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    error = None
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
+        hashed_password = generate_password_hash(password)
+        try:
+            conn = sqlite3.connect('users.db')
+            c = conn.cursor()
+            c.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, hashed_password))
+            conn.commit()
+            conn.close()
+            return redirect(url_for("login"))
+        except sqlite3.IntegrityError:
+            error = "اسم المستخدم مستخدم بالفعل"
+    return render_template("register.html", error=error)
 
 if __name__ == "__main__":
     app.run(debug=True)

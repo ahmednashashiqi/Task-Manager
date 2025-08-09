@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>إنشاء حساب</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='tasks.css') }}">
+</head>
+<body>
+    <div class="box">
+        <h2>إنشاء حساب جديد</h2>
+        {% if error %}
+            <div style="color:red;">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+            <input type="text" name="username" placeholder="اسم المستخدم" required><br>
+            <input type="password" name="password" placeholder="كلمة المرور" required><br>
+            <button type="submit">تسجيل</button>
+        </form>
+        <a href="{{ url_for('login') }}">لديك حساب؟ تسجيل الدخول</a><br>
+        <a href="{{ url_for('register') }}">إنشاء حساب جديد</a>
+    </div>
+</body>
+</html>
